@@ -1,0 +1,99 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+# JWT 密钥（生产环境务必使用强随机值）
+jwt:
+  secret: ${JWT_SECRET:please-change-this-jwt-secret-at-least-32-chars}
+
+spring:
+  application:
+    name: mini-doubao
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/doubao_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  # Spring AI：火山引擎豆包兼容 OpenAI 协议
+  ai:
+    openai:
+      base-url: ${ARK_BASE_URL:https://ark.cn-beijing.volces.com/api/v3/}
+      api-key: ${ARK_API_KEY:}
+      chat:
+        completions-path: ${ARK_COMPLETIONS_PATH:chat/completions}
+        options:
+          temperature: ${ARK_TEMPERATURE:0.7}
+          # 推理接入点 ID
+          model: ${ARK_CHAT_MODEL:ep-your-chat-endpoint-id}
+      embedding:
+        options:
+          model: ${ARK_EMBEDDING_MODEL:ep-your-embedding-endpoint-id}
+
+app:
+  ai:
+    stream:
+      api-timeout-seconds: ${AI_STREAM_TIMEOUT_SECONDS:90}
+  chat:
+    # 历史消息回源查询条数上限（用于 token 滑窗裁剪）
+    history-fetch-limit: ${CHAT_HISTORY_FETCH_LIMIT:80}
+    context-cache:
+      # 会话上下文缓存最大条数（建议 30~50）
+      max-size: ${CHAT_CONTEXT_CACHE_MAX_SIZE:50}
+      # 会话上下文缓存过期时间
+      ttl-hours: ${CHAT_CONTEXT_CACHE_TTL_HOURS:24}
+      # Redis miss 时 MySQL 回源条数
+      mysql-fetch-limit: ${CHAT_CONTEXT_CACHE_MYSQL_FETCH_LIMIT:80}
+
+# MinIO 配置
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+  # 供大模型或外部服务访问的地址（可留空，默认使用 endpoint）
+  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://127.0.0.1:9000}
+  accessKey: ${MINIO_ACCESS_KEY:minioadmin}
+  secretKey: ${MINIO_SECRET_KEY:minioadmin}
+  bucket: ${MINIO_BUCKET:minidoubao-knowledge}
+
+# RocketMQ 配置
+rocketmq:
+  name-server: ${ROCKETMQ_NAME_SERVER:127.0.0.1:9876}
+  producer:
+    group: ${ROCKETMQ_PRODUCER_GROUP:rag-producer-group}
+
+# Milvus 配置
+milvus:
+  host: ${MILVUS_HOST:127.0.0.1}
+  port: ${MILVUS_PORT:19530}
+  collection-name: ${MILVUS_COLLECTION_NAME:knowledge_chunks}
+
+# Agent 天气工具配置
+weather:
+  qweather:
+    api-key: ${QWEATHER_API_KEY:}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0

@@ -1,0 +1,20 @@
+# build outputs
+backend/target/
+frontend/dist/
+
+# dependencies
+node_modules/
+frontend/node_modules/
+
+# env & secrets
+.env
+.env.*
+*.local
+
+# logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
